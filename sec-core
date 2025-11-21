@@ -1,0 +1,23 @@
+#!/usr/sbin/nft -f
+
+define lan_if = "ens34"
+define wan_if = "ens33"
+define lan_net = 10.10.4.0/24
+
+flush ruleset
+
+table inet filter {
+
+  chain input {
+    type filter hook input priority 0; policy drop;
+
+    # Loopback
+    iif "lo" accept
+
+    # Tráfico establecido
+    ct state established,related accept
+
+    # Permitir SSH desde la LAN
+    iifname $lan_if ip saddr $lan_net tcp dport 22 accept comment "SSH LAN"
+
+    # Permite ICMP (ping)
